@@ -57,9 +57,15 @@ final class Database
                 $options
             );
         } catch (PDOException $e) {
-            Logger::error('Database connection failed: ' . $e->getMessage());
+            $message = 'Database connection failed: ' . $e->getMessage();
+
+            Logger::error($message);
+            error_log($message);
+
             throw new PDOException(
-                'Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra cấu hình .env.'
+                'Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra cấu hình .env.',
+                0,
+                $e
             );
         }
         }
