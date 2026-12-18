@@ -48,6 +48,7 @@ return [
         'username' => env('DB_USERNAME', 'root'),
         'password' => env('DB_PASSWORD', ''),
         'charset'  => 'utf8mb4',
+        'ssl_ca'   => env('DB_SSL_CA', $rootPath . '/certs/ca.pem'),
     ],
 
     'auth' => [

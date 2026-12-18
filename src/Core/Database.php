@@ -33,16 +33,35 @@ final class Database
                 $db['charset']
             );
 
-            try {
-                self::$instance = new PDO($dsn, $db['username'], $db['password'], [
-                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE  => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES    => false,
-                ]);
-            } catch (PDOException $e) {
-                Logger::error('Database connection failed: ' . $e->getMessage());
-                throw new PDOException('Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra cấu hình .env.');
+        try {
+            $options = [
+                PDO::ATTR_ERRMODE           => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ];
+
+            // Enable TLS for TiDB Cloud
+            if (!empty($db['ssl_ca'])) {
+                if (!is_file($db['ssl_ca'])) {
+                    throw new PDOException('Không tìm thấy CA Certificate.');
+                }
+
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $db['ssl_ca'];
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
             }
+
+            self::$instance = new PDO(
+                $dsn,
+                $db['username'],
+                $db['password'],
+                $options
+            );
+        } catch (PDOException $e) {
+            Logger::error('Database connection failed: ' . $e->getMessage());
+            throw new PDOException(
+                'Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra cấu hình .env.'
+            );
+        }
         }
 
         return self::$instance;
