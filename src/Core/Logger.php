@@ -43,6 +43,10 @@ final class Logger
 
     public static function exception(\Throwable $e): void
     {
-        self::write('EXCEPTION', $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        $message = $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine();
+
+        self::write('EXCEPTION', $message);
+
+        error_log('[EXCEPTION] ' . $message);
     }
 }
