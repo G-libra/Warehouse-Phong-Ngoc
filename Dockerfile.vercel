@@ -1,0 +1,33 @@
+
+FROM dunglas/frankenphp:1-php8.2-alpine
+
+WORKDIR /app
+
+RUN apk add --no-cache \
+    icu-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    && docker-php-ext-configure gd \
+       --with-freetype \
+       --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+       pdo_mysql mbstring gd zip intl
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY . .
+
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --no-progress \
+    --optimize-autoloader
+
+COPY Caddyfile /etc/caddy/Caddyfile
+
+EXPOSE 10000
+
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
